@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" role="img" aria-label="27 inch 4K monitor">
+  <rect width="600" height="600" fill="#E8E1F2"/>
+  <ellipse cx="300" cy="492" rx="150" ry="18" fill="#1F2A44" opacity="0.12"/>
+  <rect x="70" y="110" width="460" height="290" rx="18" fill="#1F2A44"/>
+  <rect x="88" y="128" width="424" height="242" rx="8" fill="#5B6FA8"/>
+  <path d="M88 300 L190 220 L270 280 L360 190 L512 310 L512 362 Q512 370 504 370 L96 370 Q88 370 88 362 Z" fill="#3B4A80"/>
+  <circle cx="420" cy="190" r="30" fill="#FFC83D"/>
+  <rect x="276" y="400" width="48" height="70" fill="#2C3A5C"/>
+  <rect x="200" y="466" width="200" height="22" rx="11" fill="#1F2A44"/>
+</svg>
