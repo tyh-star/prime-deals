@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" role="img" aria-label="Wireless charging pad">
+  <rect width="600" height="600" fill="#DCE6F5"/>
+  <ellipse cx="300" cy="470" rx="200" ry="22" fill="#1F2A44" opacity="0.12"/>
+  <ellipse cx="300" cy="420" rx="190" ry="54" fill="#1F2A44"/>
+  <ellipse cx="300" cy="404" rx="190" ry="54" fill="#2C3A5C"/>
+  <ellipse cx="300" cy="404" rx="120" ry="30" fill="none" stroke="#FFC83D" stroke-width="6" opacity="0.8"/>
+  <rect x="210" y="120" width="180" height="290" rx="28" fill="#1F2A44" transform="rotate(-8 300 265)"/>
+  <rect x="226" y="140" width="148" height="244" rx="16" fill="#5B6FA8" transform="rotate(-8 300 265)"/>
+  <path d="M304 210 L270 280 L300 280 L288 340 L334 258 L302 258 Z" fill="#FFC83D" transform="rotate(-8 300 265)"/>
+</svg>

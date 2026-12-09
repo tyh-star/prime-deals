@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" role="img" aria-label="Cast-iron skillet">
+  <rect width="600" height="600" fill="#F2EBD3"/>
+  <ellipse cx="290" cy="470" rx="230" ry="26" fill="#1F2A44" opacity="0.12"/>
+  <rect x="410" y="270" width="170" height="44" rx="22" fill="#1F2A44" transform="rotate(-18 410 292)"/>
+  <circle cx="545" cy="240" r="10" fill="#F2EBD3"/>
+  <circle cx="250" cy="330" r="180" fill="#1F2A44"/>
+  <circle cx="250" cy="330" r="150" fill="#2C3A5C"/>
+  <circle cx="250" cy="330" r="128" fill="#344466"/>
+  <ellipse cx="230" cy="315" rx="64" ry="48" fill="#FFFFFF"/>
+  <circle cx="238" cy="322" r="26" fill="#FFC83D"/>
+  <path d="M95 250 Q110 205 150 180" fill="none" stroke="#5B6FA8" stroke-width="10" stroke-linecap="round" opacity="0.6"/>
+</svg>

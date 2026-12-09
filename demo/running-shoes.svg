@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" role="img" aria-label="Trail running shoes">
+  <rect width="600" height="600" fill="#F3E3DA"/>
+  <ellipse cx="300" cy="420" rx="250" ry="20" fill="#1F2A44" opacity="0.12"/>
+  <path d="M70 330 Q70 250 120 230 L210 210 Q240 205 260 230 L300 270 Q340 300 420 300 L500 310 Q540 318 540 350 L540 360 L70 360 Z" fill="#3B4A6B"/>
+  <path d="M120 230 L210 210 Q240 205 260 230 L280 250 L150 280 Z" fill="#1F2A44"/>
+  <path d="M60 360 L550 360 Q556 360 554 372 L546 396 Q542 406 530 406 L80 406 Q66 406 62 394 L56 372 Q54 360 60 360 Z" fill="#FFC83D"/>
+  <g fill="#1F2A44">
+    <rect x="90" y="396" width="26" height="16" rx="4"/><rect x="140" y="396" width="26" height="16" rx="4"/><rect x="190" y="396" width="26" height="16" rx="4"/><rect x="240" y="396" width="26" height="16" rx="4"/><rect x="290" y="396" width="26" height="16" rx="4"/><rect x="340" y="396" width="26" height="16" rx="4"/><rect x="390" y="396" width="26" height="16" rx="4"/><rect x="440" y="396" width="26" height="16" rx="4"/><rect x="490" y="396" width="26" height="16" rx="4"/>
+  </g>
+  <g stroke="#F4F6FA" stroke-width="8" stroke-linecap="round">
+    <path d="M268 248 L232 262"/><path d="M290 268 L254 282"/><path d="M314 284 L280 300"/>
+  </g>
+  <path d="M110 330 Q260 320 400 330" fill="none" stroke="#F4F6FA" stroke-width="8" stroke-linecap="round" opacity="0.7"/>
+</svg>

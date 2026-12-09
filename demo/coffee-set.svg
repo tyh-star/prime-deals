@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" role="img" aria-label="Pour-over coffee set">
+  <rect width="600" height="600" fill="#F3E3DA"/>
+  <ellipse cx="300" cy="482" rx="220" ry="20" fill="#1F2A44" opacity="0.12"/>
+  <path d="M120 330 L130 470 Q132 480 142 480 L238 480 Q248 480 250 470 L260 330 Z" fill="#FFFFFF" opacity="0.85" stroke="#1F2A44" stroke-width="6"/>
+  <path d="M134 400 L246 400 L240 470 Q238 474 234 474 L146 474 Q142 474 140 470 Z" fill="#6B3E26"/>
+  <path d="M100 250 L280 250 L236 330 L144 330 Z" fill="#FFC83D" stroke="#1F2A44" stroke-width="6" stroke-linejoin="round"/>
+  <rect x="96" y="240" width="188" height="16" rx="8" fill="#1F2A44"/>
+  <path d="M360 300 Q360 260 400 260 L470 260 Q510 260 510 300 L510 470 Q510 480 500 480 L370 480 Q360 480 360 470 Z" fill="#1F2A44"/>
+  <path d="M362 320 C320 320 300 280 250 230" fill="none" stroke="#1F2A44" stroke-width="16" stroke-linecap="round"/>
+  <path d="M510 300 C560 300 560 420 510 430" fill="none" stroke="#1F2A44" stroke-width="16" stroke-linecap="round"/>
+  <rect x="400" y="236" width="70" height="28" rx="12" fill="#3B4A6B"/>
+  <path d="M220 150 Q232 170 220 190 Q208 210 220 230" fill="none" stroke="#B98F7A" stroke-width="6" stroke-linecap="round"/>
+</svg>
