@@ -23,7 +23,8 @@ import type {
 } from '../api/types';
 
 export const DEMO_PAYMENT_TTL_MS = 3 * 60_000;
-const STORAGE_KEY = 'pd.demo.db.v1';
+// v2: sample products ship with illustrations; the bump gives returning visitors the new seed.
+const STORAGE_KEY = 'pd.demo.db.v2';
 const MAX_DEMO_IMAGE_BYTES = 1_500_000;
 
 type OrderEvent = OrderAction | 'EXPIRE';
@@ -89,6 +90,9 @@ const fail = (status: number, message: string, extra: Record<string, unknown> = 
 
 // ------------------------------------------------------------------ seed data
 
+/** Sample-product illustrations live in public/demo/; BASE_URL keeps them working under a sub-path. */
+const demoArt = (file: string) => `${import.meta.env.BASE_URL}demo/${file}`;
+
 function seed(now: number): Db {
   const iso = (offsetMs = 0) => new Date(now + offsetMs).toISOString();
   const day = 86_400_000;
@@ -117,6 +121,7 @@ function seed(now: number): Db {
     category: string,
     status: ProductStatus = 'APPROVED',
     ago = 10,
+    art?: string,
   ): Product => ({
     id: ++id,
     sellerId,
@@ -126,7 +131,7 @@ function seed(now: number): Db {
     priceCents,
     stock,
     category,
-    images: [],
+    images: art ? [demoArt(art)] : [],
     status,
     reviewNote: null,
     createdAt: iso(-ago * day),
@@ -134,16 +139,16 @@ function seed(now: number): Db {
   });
 
   const products = [
-    product(2, 'Noise-Cancelling Headphones', 'Over-ear, 30 h battery, USB-C fast charge.', 12999, 25, 'Electronics', 'APPROVED', 9),
-    product(2, 'Mechanical Keyboard', 'Hot-swappable switches, 75% layout, white backlight.', 8950, 40, 'Electronics', 'APPROVED', 8),
-    product(4, '27" 4K Monitor', 'IPS panel, 99% sRGB, height-adjustable stand.', 32900, 8, 'Electronics', 'APPROVED', 7),
-    product(2, 'Pour-Over Coffee Set', 'Glass dripper, gooseneck kettle and 100 filters.', 4599, 60, 'Home', 'APPROVED', 6),
-    product(4, 'Cast-Iron Skillet 26 cm', 'Pre-seasoned, oven safe, lasts for decades.', 3499, 30, 'Home', 'APPROVED', 5),
-    product(2, 'Merino Wool Hoodie', 'Lightweight, odour-resistant, machine washable.', 7900, 15, 'Apparel', 'APPROVED', 4),
-    product(4, 'Trail Running Shoes', 'Grippy outsole, rock plate, 6 mm drop.', 11900, 12, 'Apparel', 'APPROVED', 3),
-    product(2, 'Flash-Sale Desk Lamp', 'Only 3 in stock. Try ordering more than are left.', 1999, 3, 'Home', 'APPROVED', 2),
-    product(4, 'Bamboo Cutting Board', 'Large, reversible, with a juice groove.', 2850, 20, 'Home', 'PENDING', 1),
-    product(2, 'Wireless Charging Pad', '15 W, works through most phone cases.', 2499, 50, 'Electronics', 'PENDING', 0.5),
+    product(2, 'Noise-Cancelling Headphones', 'Over-ear, 30 h battery, USB-C fast charge.', 12999, 25, 'Electronics', 'APPROVED', 9, 'headphones.svg'),
+    product(2, 'Mechanical Keyboard', 'Hot-swappable switches, 75% layout, white backlight.', 8950, 40, 'Electronics', 'APPROVED', 8, 'keyboard.svg'),
+    product(4, '27" 4K Monitor', 'IPS panel, 99% sRGB, height-adjustable stand.', 32900, 8, 'Electronics', 'APPROVED', 7, 'monitor.svg'),
+    product(2, 'Pour-Over Coffee Set', 'Glass dripper, gooseneck kettle and 100 filters.', 4599, 60, 'Home', 'APPROVED', 6, 'coffee-set.svg'),
+    product(4, 'Cast-Iron Skillet 26 cm', 'Pre-seasoned, oven safe, lasts for decades.', 3499, 30, 'Home', 'APPROVED', 5, 'skillet.svg'),
+    product(2, 'Merino Wool Hoodie', 'Lightweight, odour-resistant, machine washable.', 7900, 15, 'Apparel', 'APPROVED', 4, 'hoodie.svg'),
+    product(4, 'Trail Running Shoes', 'Grippy outsole, rock plate, 6 mm drop.', 11900, 12, 'Apparel', 'APPROVED', 3, 'running-shoes.svg'),
+    product(2, 'Flash-Sale Desk Lamp', 'Only 3 in stock. Try ordering more than are left.', 1999, 3, 'Home', 'APPROVED', 2, 'desk-lamp.svg'),
+    product(4, 'Bamboo Cutting Board', 'Large, reversible, with a juice groove.', 2850, 20, 'Home', 'PENDING', 1, 'cutting-board.svg'),
+    product(2, 'Wireless Charging Pad', '15 W, works through most phone cases.', 2499, 50, 'Electronics', 'PENDING', 0.5, 'charging-pad.svg'),
   ];
 
   const kb = products[1];
@@ -167,7 +172,7 @@ function seed(now: number): Db {
         productId: kb.id,
         sellerId: kb.sellerId,
         productName: kb.name,
-        productImage: null,
+        productImage: kb.images[0] ?? null,
         unitPriceCents: kb.priceCents,
         quantity: 1,
       },

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" role="img" aria-label="Bamboo cutting board">
+  <rect width="600" height="600" fill="#E4EEDC"/>
+  <ellipse cx="300" cy="470" rx="250" ry="22" fill="#1F2A44" opacity="0.12"/>
+  <rect x="70" y="160" width="460" height="290" rx="28" fill="#D9A25F"/>
+  <g stroke="#C08A4B" stroke-width="4">
+    <path d="M70 218 H530"/><path d="M70 276 H530"/><path d="M70 334 H530"/><path d="M70 392 H530"/>
+  </g>
+  <rect x="100" y="190" width="400" height="230" rx="18" fill="none" stroke="#A9733A" stroke-width="10"/>
+  <rect x="440" y="200" width="40" height="22" rx="11" fill="#E4EEDC"/>
+  <circle cx="240" cy="310" r="40" fill="#E85D4A"/>
+  <path d="M240 270 Q250 250 266 246" fill="none" stroke="#3B7A3B" stroke-width="8" stroke-linecap="round"/>
+  <circle cx="340" cy="320" r="30" fill="#FFC83D"/>
+</svg>

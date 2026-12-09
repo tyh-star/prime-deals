@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" role="img" aria-label="Merino wool hoodie">
+  <rect width="600" height="600" fill="#DDEDEC"/>
+  <ellipse cx="300" cy="530" rx="190" ry="18" fill="#1F2A44" opacity="0.12"/>
+  <path d="M230 120 Q300 70 370 120 L390 175 L210 175 Z" fill="#2C3A5C"/>
+  <path d="M210 160 L120 210 L70 420 L130 436 L170 290 L170 510 L430 510 L430 290 L470 436 L530 420 L480 210 L390 160 Q350 200 300 200 Q250 200 210 160 Z" fill="#3B4A6B"/>
+  <path d="M245 140 Q300 110 355 140 Q340 200 300 205 Q260 200 245 140 Z" fill="#1F2A44"/>
+  <path d="M286 205 L284 270" stroke="#FFC83D" stroke-width="6" stroke-linecap="round"/>
+  <path d="M314 205 L316 270" stroke="#FFC83D" stroke-width="6" stroke-linecap="round"/>
+  <path d="M220 380 L380 380 L360 450 L240 450 Z" fill="#2C3A5C"/>
+  <rect x="170" y="488" width="260" height="22" fill="#2C3A5C"/>
+  <rect x="70" y="408" width="62" height="26" transform="rotate(14 101 421)" fill="#2C3A5C"/>
+  <rect x="468" y="408" width="62" height="26" transform="rotate(-14 499 421)" fill="#2C3A5C"/>
+</svg>
