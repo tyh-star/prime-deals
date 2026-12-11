@@ -4,6 +4,7 @@ import 'api_exception.dart';
 import 'catalog_models.dart';
 import 'auth_interceptor.dart';
 import 'models.dart';
+import 'order_models.dart';
 import 'token_storage.dart';
 
 /// Builds the app's [Dio] instance. Tests pass their own [adapter] to fake
@@ -137,6 +138,72 @@ class ApiClient {
   Future<Cart> _cart(
     Future<Response<Map<String, dynamic>>> Function() call,
   ) async => Cart.fromJson((await _send(call))!);
+
+  // --------------------------------------------------------------- orders
+
+  /// `POST /orders` with the caller's [idempotencyKey]. Sending the same key
+  /// again returns the order created by the first request instead of a new
+  /// one, so a retry after a lost response is always safe.
+  Future<PlacedOrder> placeOrder({
+    required String idempotencyKey,
+    required List<OrderLineRequest> items,
+    bool clearCartItems = true,
+  }) async {
+    try {
+      final response = await _dio.post<Map<String, dynamic>>(
+        '/orders',
+        data: {
+          'items': [for (final i in items) i.toJson()],
+          'clearCartItems': clearCartItems,
+        },
+        options: Options(headers: {'Idempotency-Key': idempotencyKey}),
+      );
+      final replayed =
+          response.statusCode == 200 &&
+          response.headers.value('idempotent-replayed') == 'true';
+      return PlacedOrder(Order.fromJson(response.data!), replayed: replayed);
+    } on DioException catch (e) {
+      throw ApiException.fromDio(e);
+    }
+  }
+
+  Future<Paged<Order>> listOrders({
+    OrderStatus? status,
+    int page = 1,
+    int pageSize = 20,
+  }) async {
+    final data = await _send(
+      () => _dio.get<Map<String, dynamic>>(
+        '/orders',
+        queryParameters: {
+          'page': page,
+          'pageSize': pageSize,
+          if (status != null) 'status': status.wire,
+        },
+      ),
+    );
+    return Paged.fromJson(data!, Order.fromJson);
+  }
+
+  Future<Order> order(String id) => _order(() => _dio.get('/orders/$id'));
+
+  /// Simulated payment.
+  Future<Order> payOrder(String id) =>
+      _order(() => _dio.post('/orders/$id/pay'));
+
+  Future<Order> cancelOrder(String id, {String? reason}) => _order(
+    () => _dio.post(
+      '/orders/$id/cancel',
+      data: {if (reason != null && reason.isNotEmpty) 'reason': reason},
+    ),
+  );
+
+  Future<Order> confirmOrder(String id) =>
+      _order(() => _dio.post('/orders/$id/confirm'));
+
+  Future<Order> _order(
+    Future<Response<Map<String, dynamic>>> Function() call,
+  ) async => Order.fromJson((await _send(call))!);
 
   Future<T?> _send<T>(Future<Response<T>> Function() call) async {
     try {

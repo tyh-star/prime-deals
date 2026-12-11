@@ -6,7 +6,10 @@ import 'auth/auth_controller.dart';
 import 'auth/login_screen.dart';
 import 'auth/register_screen.dart';
 import 'cart/cart_screen.dart';
+import 'checkout/checkout_screen.dart';
 import 'home/home_screen.dart';
+import 'orders/order_detail_screen.dart';
+import 'orders/order_list_screen.dart';
 import 'products/product_detail_screen.dart';
 import 'products/product_list_screen.dart';
 import 'splash_screen.dart';
@@ -17,6 +20,8 @@ abstract final class Routes {
   static const register = '/register';
   static const home = '/';
   static const cart = '/cart';
+  static const checkout = '/checkout';
+  static const orders = '/orders';
 }
 
 const _publicRoutes = {Routes.login, Routes.register};
@@ -75,8 +80,25 @@ final routerProvider = Provider<GoRouter>((ref) {
               GoRoute(path: Routes.cart, builder: (_, _) => const CartScreen()),
             ],
           ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: Routes.orders,
+                builder: (_, _) => const OrderListScreen(),
+                routes: [
+                  // /orders/:id — also the target of push notifications.
+                  GoRoute(
+                    path: ':id',
+                    builder: (_, state) =>
+                        OrderDetailScreen(orderId: state.pathParameters['id']!),
+                  ),
+                ],
+              ),
+            ],
+          ),
         ],
       ),
+      GoRoute(path: Routes.checkout, builder: (_, _) => const CheckoutScreen()),
       // Outside the shell, so the detail page covers the bottom bar.
       GoRoute(
         path: '/products/:id',

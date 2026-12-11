@@ -6,6 +6,7 @@ import '../api/catalog_models.dart';
 import '../money.dart';
 import '../widgets/product_image.dart';
 import '../widgets/states.dart';
+import '../checkout/checkout_controller.dart';
 import 'cart_controller.dart';
 
 class CartScreen extends ConsumerStatefulWidget {
@@ -107,7 +108,15 @@ class _CartScreenState extends ConsumerState<CartScreen> {
       },
       bottomNavigationBar: value == null || value.isEmpty
           ? null
-          : _TotalBar(cart: value),
+          : _TotalBar(
+              cart: value,
+              onCheckout: _busy
+                  ? () {}
+                  : () {
+                      ref.read(checkoutProvider.notifier).clearError();
+                      context.push('/checkout');
+                    },
+            ),
     );
   }
 }
@@ -215,9 +224,10 @@ class _CartLineTile extends StatelessWidget {
 }
 
 class _TotalBar extends StatelessWidget {
-  const _TotalBar({required this.cart});
+  const _TotalBar({required this.cart, required this.onCheckout});
 
   final Cart cart;
+  final VoidCallback onCheckout;
 
   @override
   Widget build(BuildContext context) {
@@ -250,8 +260,11 @@ class _TotalBar extends StatelessWidget {
                   ],
                 ),
               ),
-              // Checkout arrives in phase 3.
-              const FilledButton(onPressed: null, child: Text('Checkout')),
+              FilledButton(
+                key: const Key('cart.checkout'),
+                onPressed: cart.totalCents > 0 ? onCheckout : null,
+                child: const Text('Checkout'),
+              ),
             ],
           ),
         ),

@@ -4,8 +4,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../cart/cart_controller.dart';
 
-/// Bottom navigation between the shop and the cart. Each tab keeps its own
-/// navigation stack and scroll position.
+/// Bottom navigation between the shop, the cart and the orders. Each tab
+/// keeps its own navigation stack and scroll position.
 class HomeShell extends ConsumerWidget {
   const HomeShell({super.key, required this.shell});
 
@@ -34,6 +34,11 @@ class HomeShell extends ConsumerWidget {
             ),
             selectedIcon: const Icon(Icons.shopping_cart),
             label: 'Cart',
+          ),
+          const NavigationDestination(
+            icon: Icon(Icons.receipt_long_outlined),
+            selectedIcon: Icon(Icons.receipt_long),
+            label: 'Orders',
           ),
         ],
       ),

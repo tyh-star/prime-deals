@@ -178,6 +178,7 @@ Map<String, Handler> signedInBackend([Map<String, Handler> extra = const {}]) =>
       'GET /products': (_) => json(pageJson([]), 200),
       'GET /products/categories': (_) => json(<String>[], 200),
       'GET /cart': (_) => json(cartJson([]), 200),
+      'GET /orders': (_) => json(pageJson([]), 200),
       ...extra,
     };
 
@@ -188,4 +189,54 @@ Future<void> settle(WidgetTester tester) async {
   for (var i = 0; i < 10; i++) {
     await tester.pump(const Duration(milliseconds: 50));
   }
+}
+
+final orderCreatedAt = DateTime.utc(2026, 12, 11, 10);
+
+Map<String, dynamic> orderJson(
+  String id, {
+  String status = 'PENDING_PAYMENT',
+  int totalCents = 3998,
+  List<String> actions = const ['PAY', 'CANCEL'],
+  List<Map<String, dynamic>>? items,
+  DateTime? createdAt,
+  DateTime? paidAt,
+  DateTime? shippedAt,
+  DateTime? cancelledAt,
+  String? cancelReason,
+}) {
+  final created = createdAt ?? orderCreatedAt;
+  return {
+    'id': id,
+    'userId': 1,
+    'status': status,
+    'totalCents': totalCents,
+    'expiresAt': created.add(const Duration(minutes: 15)).toIso8601String(),
+    'createdAt': created.toIso8601String(),
+    'paidAt': paidAt?.toIso8601String(),
+    'shippedAt': shippedAt?.toIso8601String(),
+    'completedAt': null,
+    'cancelledAt': cancelledAt?.toIso8601String(),
+    'cancelReason': cancelReason,
+    'items':
+        items ??
+        [
+          {
+            'productId': 1,
+            'productName': 'Mug',
+            'productImage': null,
+            'unitPriceCents': 1999,
+            'quantity': 2,
+          },
+        ],
+    'actions': actions,
+  };
+}
+
+/// Case-insensitive header lookup on a recorded request.
+String? header(RequestOptions o, String name) {
+  for (final e in o.headers.entries) {
+    if (e.key.toLowerCase() == name.toLowerCase()) return e.value?.toString();
+  }
+  return null;
 }
