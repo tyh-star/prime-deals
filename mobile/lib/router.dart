@@ -5,7 +5,10 @@ import 'package:go_router/go_router.dart';
 import 'auth/auth_controller.dart';
 import 'auth/login_screen.dart';
 import 'auth/register_screen.dart';
+import 'cart/cart_screen.dart';
 import 'home/home_screen.dart';
+import 'products/product_detail_screen.dart';
+import 'products/product_list_screen.dart';
 import 'splash_screen.dart';
 
 abstract final class Routes {
@@ -13,6 +16,7 @@ abstract final class Routes {
   static const login = '/login';
   static const register = '/register';
   static const home = '/';
+  static const cart = '/cart';
 }
 
 const _publicRoutes = {Routes.login, Routes.register};
@@ -55,7 +59,31 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: Routes.splash, builder: (_, _) => const SplashScreen()),
       GoRoute(path: Routes.login, builder: (_, _) => const LoginScreen()),
       GoRoute(path: Routes.register, builder: (_, _) => const RegisterScreen()),
-      GoRoute(path: Routes.home, builder: (_, _) => const HomeScreen()),
+      StatefulShellRoute.indexedStack(
+        builder: (_, _, shell) => HomeShell(shell: shell),
+        branches: [
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: Routes.home,
+                builder: (_, _) => const ProductListScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(path: Routes.cart, builder: (_, _) => const CartScreen()),
+            ],
+          ),
+        ],
+      ),
+      // Outside the shell, so the detail page covers the bottom bar.
+      GoRoute(
+        path: '/products/:id',
+        builder: (_, state) => ProductDetailScreen(
+          productId: int.tryParse(state.pathParameters['id'] ?? '') ?? 0,
+        ),
+      ),
     ],
   );
   ref.onDispose(router.dispose);

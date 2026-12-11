@@ -4,7 +4,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:prime_deals/api/api_exception.dart';
 import 'package:prime_deals/api/providers.dart';
 import 'package:prime_deals/api/token_storage.dart';
+import 'package:prime_deals/cart/cart_screen.dart';
 import 'package:prime_deals/main.dart';
+import 'package:prime_deals/products/product_list_screen.dart';
 
 import 'helpers/fake_adapter.dart';
 
@@ -35,20 +37,41 @@ void main() {
   });
 
   testWidgets('saved token: stays signed in across restarts', (tester) async {
+    final adapter = FakeAdapter(routes(signedInBackend()));
+    await pumpApp(tester, adapter, InMemoryTokenStorage('saved'));
+
+    expect(find.byType(ProductListScreen), findsOneWidget);
+    expect(find.text('Shop'), findsOneWidget);
+    expect(adapter.requests.first.uri.path, '/api/auth/me');
+  });
+
+  testWidgets('bottom bar switches to the cart with a badge', (tester) async {
     await pumpApp(
       tester,
-      FakeAdapter((_) => json(aliceJson, 200)),
+      FakeAdapter(
+        routes(
+          signedInBackend({
+            'GET /cart': (_) => json(
+              cartJson([cartLineJson(1, quantity: 3, priceCents: 100)]),
+              200,
+            ),
+          }),
+        ),
+      ),
       InMemoryTokenStorage('saved'),
     );
 
-    expect(find.text('Signed in as alice'), findsOneWidget);
+    expect(find.text('3'), findsOneWidget); // badge
+    await tester.tap(find.text('Cart'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(CartScreen), findsOneWidget);
+    expect(find.text(r'$3.00'), findsWidgets);
   });
 
   testWidgets('sign out returns to the sign-in screen', (tester) async {
     final storage = InMemoryTokenStorage('saved');
-    final adapter = FakeAdapter(
-      (o) => o.path == '/auth/logout' ? empty(204) : json(aliceJson, 200),
-    );
+    final adapter = FakeAdapter(routes(signedInBackend()));
     await pumpApp(tester, adapter, storage);
 
     await tester.tap(find.byTooltip('Sign out'));
@@ -60,9 +83,9 @@ void main() {
 
   testWidgets('a 401 mid-session sends the user to sign in', (tester) async {
     final storage = InMemoryTokenStorage('saved');
-    final adapter = FakeAdapter((_) => json(aliceJson, 200));
+    final adapter = FakeAdapter(routes(signedInBackend()));
     final container = await pumpApp(tester, adapter, storage);
-    expect(find.text('Signed in as alice'), findsOneWidget);
+    expect(find.byType(ProductListScreen), findsOneWidget);
 
     adapter.handler = (_) => json({'statusCode': 401}, 401);
     await tester.runAsync(() async {
@@ -85,10 +108,10 @@ void main() {
 
     expect(find.textContaining('Cannot reach the server'), findsOneWidget);
 
-    adapter.handler = (_) => json(aliceJson, 200);
+    adapter.handler = routes(signedInBackend());
     await tester.tap(find.text('Retry'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Signed in as alice'), findsOneWidget);
+    expect(find.byType(ProductListScreen), findsOneWidget);
   });
 }

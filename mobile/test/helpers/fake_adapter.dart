@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:flutter_test/flutter_test.dart';
 import 'package:prime_deals/api/api_client.dart';
 import 'package:prime_deals/api/providers.dart';
 import 'package:prime_deals/api/token_storage.dart';
@@ -96,4 +97,95 @@ ProviderContainer makeContainer(
     overrides: testOverrides(adapter, storage),
     retry: noRetry,
   );
+}
+
+/// Answers by `'METHOD /path'` (path relative to `/api`, no query string).
+/// Unknown routes get a 404, like the real server.
+Handler routes(Map<String, Handler> table) => (o) {
+  final key = '${o.method} ${o.uri.path.replaceFirst('/api', '')}';
+  final handler = table[key];
+  return handler == null ? FakeAdapter._notFound(o) : handler(o);
+};
+
+Map<String, dynamic> productJson(
+  int id, {
+  String? name,
+  int priceCents = 1000,
+  int stock = 10,
+  String category = 'Home',
+  List<String> images = const [],
+}) => {
+  'id': id,
+  'sellerId': 2,
+  'seller': {'id': 2, 'username': 'bob'},
+  'name': name ?? 'Product $id',
+  'description': 'Description of product $id',
+  'priceCents': priceCents,
+  'stock': stock,
+  'category': category,
+  'images': images,
+  'status': 'APPROVED',
+};
+
+Map<String, dynamic> pageJson(
+  List<Map<String, dynamic>> items, {
+  int? total,
+  int page = 1,
+  int pageSize = 20,
+}) => {
+  'items': items,
+  'total': total ?? items.length,
+  'page': page,
+  'pageSize': pageSize,
+};
+
+Map<String, dynamic> cartLineJson(
+  int productId, {
+  required int quantity,
+  required int priceCents,
+  bool available = true,
+  int stock = 10,
+  String? name,
+}) => {
+  'productId': productId,
+  'quantity': quantity,
+  'product': {
+    'id': productId,
+    'name': name ?? 'Product $productId',
+    'priceCents': priceCents,
+    'stock': stock,
+    'images': <String>[],
+    'status': 'APPROVED',
+    'sellerId': 2,
+  },
+  'available': available,
+  'subtotalCents': priceCents * quantity,
+};
+
+Map<String, dynamic> cartJson(List<Map<String, dynamic>> lines) => {
+  'items': lines,
+  'totalCents': lines
+      .where((l) => l['available'] as bool)
+      .fold<int>(0, (s, l) => s + (l['subtotalCents'] as int)),
+};
+
+/// A signed-in buyer with an empty catalogue and cart; override entries to
+/// shape a test.
+Map<String, Handler> signedInBackend([Map<String, Handler> extra = const {}]) =>
+    {
+      'GET /auth/me': (_) => json(aliceJson, 200),
+      'POST /auth/logout': (_) => empty(204),
+      'GET /products': (_) => json(pageJson([]), 200),
+      'GET /products/categories': (_) => json(<String>[], 200),
+      'GET /cart': (_) => json(cartJson([]), 200),
+      ...extra,
+    };
+
+/// Like `pumpAndSettle`, but finishes even while a spinner keeps animating
+/// (e.g. the infinite-scroll footer). The fake backend answers immediately,
+/// so a few frames are enough for every request to complete.
+Future<void> settle(WidgetTester tester) async {
+  for (var i = 0; i < 10; i++) {
+    await tester.pump(const Duration(milliseconds: 50));
+  }
 }

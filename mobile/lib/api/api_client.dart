@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 
 import 'api_exception.dart';
+import 'catalog_models.dart';
 import 'auth_interceptor.dart';
 import 'models.dart';
 import 'token_storage.dart';
@@ -75,6 +76,67 @@ class ApiClient {
     final data = await _send(() => _dio.get<Map<String, dynamic>>('/auth/me'));
     return User.fromJson(data!);
   }
+
+  // ------------------------------------------------------------- products
+
+  Future<Paged<Product>> listProducts({
+    int page = 1,
+    int pageSize = 20,
+    String? query,
+    String? category,
+  }) async {
+    final data = await _send(
+      () => _dio.get<Map<String, dynamic>>(
+        '/products',
+        queryParameters: {
+          'page': page,
+          'pageSize': pageSize,
+          if (query != null && query.trim().isNotEmpty) 'q': query.trim(),
+          if (category != null && category.isNotEmpty) 'category': category,
+        },
+      ),
+    );
+    return Paged.fromJson(data!, Product.fromJson);
+  }
+
+  Future<List<String>> categories() async {
+    final data = await _send(
+      () => _dio.get<List<dynamic>>('/products/categories'),
+    );
+    return data!.cast<String>();
+  }
+
+  Future<Product> product(int id) async {
+    final data = await _send(
+      () => _dio.get<Map<String, dynamic>>('/products/$id'),
+    );
+    return Product.fromJson(data!);
+  }
+
+  // ----------------------------------------------------------------- cart
+
+  Future<Cart> cart() => _cart(() => _dio.get('/cart'));
+
+  /// Adds [quantity] to the line, creating it if needed.
+  Future<Cart> addToCart(int productId, {int quantity = 1}) => _cart(
+    () => _dio.post(
+      '/cart/items',
+      data: {'productId': productId, 'quantity': quantity},
+    ),
+  );
+
+  Future<Cart> setCartQuantity(int productId, int quantity) => _cart(
+    () => _dio.patch('/cart/items/$productId', data: {'quantity': quantity}),
+  );
+
+  Future<Cart> removeFromCart(int productId) =>
+      _cart(() => _dio.delete('/cart/items/$productId'));
+
+  Future<void> clearCart() => _send(() => _dio.delete<void>('/cart'));
+
+  Future<Cart> _cart(
+    Future<Response<Map<String, dynamic>>> Function() call,
+  ) async => Cart.fromJson((await _send(call))!);
 
   Future<T?> _send<T>(Future<Response<T>> Function() call) async {
     try {

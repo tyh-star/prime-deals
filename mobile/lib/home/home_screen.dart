@@ -1,31 +1,41 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
-import '../auth/auth_controller.dart';
+import '../cart/cart_controller.dart';
 
-/// Placeholder until product browsing lands in phase 2.
-class HomeScreen extends ConsumerWidget {
-  const HomeScreen({super.key});
+/// Bottom navigation between the shop and the cart. Each tab keeps its own
+/// navigation stack and scroll position.
+class HomeShell extends ConsumerWidget {
+  const HomeShell({super.key, required this.shell});
+
+  final StatefulNavigationShell shell;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final user = ref.watch(authControllerProvider).value;
+    final count = ref.watch(cartProvider).value?.itemCount ?? 0;
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Prime Deals'),
-        actions: [
-          IconButton(
-            tooltip: 'Sign out',
-            icon: const Icon(Icons.logout),
-            onPressed: () => ref.read(authControllerProvider.notifier).logout(),
+      body: shell,
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: shell.currentIndex,
+        onDestinationSelected: (i) =>
+            shell.goBranch(i, initialLocation: i == shell.currentIndex),
+        destinations: [
+          const NavigationDestination(
+            icon: Icon(Icons.storefront_outlined),
+            selectedIcon: Icon(Icons.storefront),
+            label: 'Shop',
+          ),
+          NavigationDestination(
+            icon: Badge(
+              isLabelVisible: count > 0,
+              label: Text(count > 99 ? '99+' : '$count'),
+              child: const Icon(Icons.shopping_cart_outlined),
+            ),
+            selectedIcon: const Icon(Icons.shopping_cart),
+            label: 'Cart',
           ),
         ],
-      ),
-      body: Center(
-        child: Text(
-          user == null ? '' : 'Signed in as ${user.username}',
-          style: Theme.of(context).textTheme.titleMedium,
-        ),
       ),
     );
   }
