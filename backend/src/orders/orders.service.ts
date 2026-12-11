@@ -12,6 +12,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, EntityManager, In, Repository } from 'typeorm';
 import { QueryDeepPartialEntity } from 'typeorm/query-builder/QueryPartialEntity';
 import { CartItem } from '../cart/cart-item.entity';
+import { NotificationsService } from '../notifications/notifications.service';
 import { AuthUser } from '../common/auth.decorators';
 import { Paginated } from '../common/pagination.dto';
 import { APP_CONFIG, AppConfig } from '../config/app-config';
@@ -60,6 +61,7 @@ export class OrdersService {
     @InjectRepository(Order) private readonly orders: Repository<Order>,
     private readonly idempotency: IdempotencyService,
     private readonly timeoutQueue: OrderTimeoutQueue,
+    private readonly notifications: NotificationsService,
     @Inject(APP_CONFIG) private readonly cfg: AppConfig,
   ) {}
 
@@ -320,6 +322,10 @@ export class OrdersService {
       });
       return m.findOneOrFail(Order, { where: { id: orderId }, relations: { items: true } });
     });
+
+    // The transaction has committed, so the change is real: tell the people
+    // affected. Fire-and-forget: push can neither slow nor fail this request.
+    this.notifications.orderChanged(order, event);
 
     if (event === OrderEvent.PAY || event === OrderEvent.CANCEL) {
       await this.timeoutQueue.cancel(orderId);

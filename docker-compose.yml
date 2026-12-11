@@ -45,6 +45,10 @@ services:
       ADMIN_USERNAME: ${ADMIN_USERNAME:-admin}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-admin12345}
       SEED_DEMO: ${SEED_DEMO:-true}
+      # Optional push notifications: the Firebase service-account JSON, e.g.
+      # `FIREBASE_CREDENTIALS_JSON="$(cat service-account.json)" docker compose up`.
+      # Unset → the backend runs normally and sends no pushes.
+      FIREBASE_CREDENTIALS_JSON: ${FIREBASE_CREDENTIALS_JSON:-}
     volumes:
       - uploads:/data/uploads
     depends_on:

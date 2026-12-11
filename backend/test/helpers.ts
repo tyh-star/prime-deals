@@ -1,6 +1,6 @@
 import { INestApplication } from '@nestjs/common';
 import { NestExpressApplication } from '@nestjs/platform-express';
-import { Test } from '@nestjs/testing';
+import { Test, TestingModuleBuilder } from '@nestjs/testing';
 import Redis from 'ioredis';
 import { randomUUID } from 'node:crypto';
 import { tmpdir } from 'node:os';
@@ -43,21 +43,25 @@ export interface TestContext {
  * Boots the full application against a clean database and Redis db.
  * Each spec file gets its own app; files run in band (see package.json).
  */
-export async function createTestApp(env: Record<string, string> = {}): Promise<TestContext> {
+export async function createTestApp(
+  env: Record<string, string> = {},
+  /** Swap providers before compiling, e.g. a fake push sender. */
+  configure: (builder: TestingModuleBuilder) => TestingModuleBuilder = (b) => b,
+): Promise<TestContext> {
   Object.assign(process.env, DEFAULT_ENV, env);
 
   const redis = new Redis(process.env.REDIS_URL as string);
   await redis.flushdb();
   await redis.quit();
 
-  const moduleRef = await Test.createTestingModule({ imports: [AppModule] }).compile();
+  const moduleRef = await configure(Test.createTestingModule({ imports: [AppModule] })).compile();
   const app = moduleRef.createNestApplication<NestExpressApplication>({ logger: ['error'] });
   setupApp(app);
   await app.init(); // runs migrations and bootstraps the admin user
 
   const ds = app.get(DataSource);
   await ds.query(
-    `TRUNCATE order_status_logs, order_items, orders, cart_items, products
+    `TRUNCATE device_tokens, order_status_logs, order_items, orders, cart_items, products
      RESTART IDENTITY CASCADE`,
   );
   await ds.query(`DELETE FROM users WHERE username <> $1`, [ADMIN.username]);

@@ -6,3 +6,9 @@ coverage/
 .DS_Store
 .idea/
 .vscode/
+
+# Firebase secrets — never commit
+*firebase-adminsdk*.json
+*service-account*.json
+google-services.json
+GoogleService-Info.plist

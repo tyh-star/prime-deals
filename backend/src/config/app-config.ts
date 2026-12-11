@@ -14,6 +14,10 @@ export interface AppConfig {
   adminUsername?: string;
   adminPassword?: string;
   seedDemo: boolean;
+  /** Firebase service-account JSON, inline (e.g. from a secret). Optional. */
+  firebaseCredentialsJson?: string;
+  /** Path to a Firebase service-account JSON file. Optional. */
+  firebaseCredentialsFile?: string;
 }
 
 function int(env: NodeJS.ProcessEnv, key: string, fallback: number, min = 0): number {
@@ -57,5 +61,8 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     adminUsername: env.ADMIN_USERNAME || undefined,
     adminPassword: env.ADMIN_PASSWORD || undefined,
     seedDemo: env.SEED_DEMO === 'true',
+    // Push notifications are optional: without credentials they are skipped.
+    firebaseCredentialsJson: env.FIREBASE_CREDENTIALS_JSON || undefined,
+    firebaseCredentialsFile: env.FIREBASE_CREDENTIALS_FILE || undefined,
   };
 }
